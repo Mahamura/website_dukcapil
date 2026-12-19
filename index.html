@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arsip QR Dukcapil — Pelacakan Rak & Dokumen</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --navy: #0f294a;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --err-bg: #fee2e2;
+      --err-ink: #991b1b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand small {
+      display: block;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .staff-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .staff-chip::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    /* Buttons */
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover { background: var(--surface-subtle); border-color: #94a3b8; }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    button.ghost-light {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    button.ghost-light:hover { background: rgba(255, 255, 255, 0.16); }
+    button.danger {
+      color: var(--err-ink);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+    button.danger:hover { background: #fee2e2; }
+    button.sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 7px; }
+
+    /* Container */
+    main {
+      max-width: 1240px;
+      margin: 22px auto;
+      padding: 0 20px 48px;
+    }
+
+    /* Category Menu Tabs */
+    .menu-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .menu-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .menu-tab:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+    .menu-tab.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .tab-count {
+      font-size: 0.74rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+    }
+    .menu-tab.active .tab-count {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: none;
+      border: 1px solid transparent;
+    }
+    .alert.show { display: block; }
+    .alert.err { background: var(--err-bg); color: var(--err-ink); border-color: #fecaca; }
+    .alert.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: #bbf7d0; }
+
+    /* Stats */
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--primary);
+    }
+    .stat-card.ok { border-left-color: #16a34a; }
+    .stat-card.warn { border-left-color: #d97706; }
+    .stat-card.slate { border-left-color: var(--navy); }
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .stat-val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    /* Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-subtle);
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+    .panel-head p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.89rem;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .toolbar input { flex: 1 1 260px; width: auto; }
+    .toolbar select { flex: 0 0 185px; width: auto; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lokasi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    .pill.tersedia { background: var(--ok-bg); color: var(--ok-ink); }
+    .pill.dipinjam, .pill.dimutasi { background: var(--warn-bg); color: var(--warn-ink); }
+    .pill.hilang { background: var(--err-bg); color: var(--err-ink); }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px !important;
+      color: var(--muted);
+    }
+
+    /* Dialogs */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      max-width: 560px;
+      width: calc(100% - 28px);
+      box-shadow: var(--shadow-md);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    dialog h3 { margin: 0 0 12px; font-size: 1.05rem; }
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 540px) { .row-2 { grid-template-columns: 1fr; } }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Rak List */
+    .rak-list {
+      margin-top: 16px;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+    }
+    .rak-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.85rem;
+    }
+    .rak-item:last-child { border-bottom: none; }
+
+    /* Sticker QR */
+    .sticker-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 10px 0 4px;
+    }
+    .sticker {
+      width: 248px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      text-align: center;
+    }
+    .sticker-head {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    #qrCanvas {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .sticker-meta {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    @media print {
+      .topbar, main, #modalQr h3, #modalQr .modal-actions { display: none !important; }
+      dialog[open] {
+        display: block;
+        position: static;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+      .sticker-wrap { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">QR</div>
+        <div>
+          <h1>Sistem Pelacakan Arsip QR</h1>
+          <small>Manajemen Lokasi Rak &amp; Label QR Dokumen</small>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <span id="staffBadge" class="staff-chip">Memeriksa sesi...</span>
+        <button id="btnRak" type="button" class="ghost-light">+ Kelola Rak</button>
+        <button id="btnTambah" type="button" class="primary">+ Input Arsip</button>
+        <button id="btnLogout" type="button" class="ghost-light">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="menu-tabs" aria-label="Menu jenis dokumen">
+      <button type="button" class="menu-tab active" data-jenis="">
+        Semua Arsip <span id="cntSemua" class="tab-count">0</span>
+      </button>
+      <button type="button" class="menu-tab" data-jenis="kk">
+        Kartu Keluarga (KK) <span id="cntKk" class="tab-count">0</span>
+      </button>
+      <button type="button" class="menu-tab" data-jenis="akta_lahir">
+        Akta Lahir <span id="cntAkta" class="tab-count">0</span>
+      </button>
+      <button type="button" class="menu-tab" data-jenis="sertifikat_tanah">
+        Sertifikat Tanah <span id="cntSertifikat" class="tab-count">0</span>
+      </button>
+      <button type="button" class="menu-tab" data-jenis="surat_nikah">
+        Surat Nikah <span id="cntNikah" class="tab-count">0</span>
+      </button>
+    </nav>
+
+    <div id="alertBox" class="alert" role="alert"></div>
+
+    <section class="grid-stats">
+      <div class="stat-card slate">
+        <div class="stat-label" id="lblStatTotal">Total Arsip</div>
+        <div id="statTotal" class="stat-val">0</div>
+      </div>
+      <div class="stat-card ok">
+        <div class="stat-label">Tersedia di Rak</div>
+        <div id="statTersedia" class="stat-val">0</div>
+      </div>
+      <div class="stat-card warn">
+        <div class="stat-label">Dipinjam / Dimutasi</div>
+        <div id="statProses" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Master Rak</div>
+        <div id="statRak" class="stat-val">0</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="panelTitle">Daftar Arsip — Semua Jenis</h2>
+          <p id="panelDesc">Cari cepat berdasarkan kode QR, nomor dokumen, nama, atau NIK lalu cetak stiker label.</p>
+        </div>
+        <button id="btnRefresh" type="button" class="sm">Muat Ulang</button>
+      </div>
+
+      <div class="toolbar">
+        <input id="cariInput" type="search" placeholder="Cari kode QR (ARS-...), nomor dokumen, nama, atau NIK..." />
+        <select id="filterStatus" aria-label="Filter status arsip">
+          <option value="">Semua Status</option>
+          <option value="tersedia">Tersedia</option>
+          <option value="dipinjam">Dipinjam</option>
+          <option value="dimutasi">Dimutasi</option>
+          <option value="hilang">Hilang</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode QR</th>
+              <th>Jenis</th>
+              <th>No. Dokumen</th>
+              <th>Pemilik</th>
+              <th>Lokasi Rak &amp; No.</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyArsip">
+            <tr><td colspan="7" class="empty-state">Memuat data arsip...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Kelola / Tambah Rak -->
+  <dialog id="modalRak">
+    <h3>Kelola Rak Penyimpanan</h3>
+    <div id="modalRakAlert" class="alert"></div>
+    <form id="formRak">
+      <div class="row-2">
+        <div class="field">
+          <label for="kodeRak">Kode Rak</label>
+          <input type="text" id="kodeRak" required placeholder="Contoh: RAK-A1" />
+        </div>
+        <div class="field">
+          <label for="jumlahSlot">Kapasitas Slot</label>
+          <input type="number" id="jumlahSlot" min="1" value="100" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="lokasiRuang">Lokasi Ruang</label>
+        <input type="text" id="lokasiRuang" placeholder="Contoh: Ruang Arsip Lt. 1" />
+      </div>
+      <div class="field">
+        <label for="ketRak">Keterangan (opsional)</label>
+        <input type="text" id="ketRak" placeholder="Contoh: Khusus KK &amp; Akta" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="document.getElementById('modalRak').close()">Tutup</button>
+        <button type="submit" class="primary">Simpan Rak</button>
+      </div>
+    </form>
+    <div id="daftarRakModal" class="rak-list"></div>
+  </dialog>
+
+  <!-- Modal Tambah / Pindah Rak Arsip -->
+  <dialog id="modalArsip">
+    <h3 id="modalArsipTitle">Input Arsip Baru</h3>
+    <div id="modalArsipAlert" class="alert"></div>
+    <form id="formArsip">
+      <input type="hidden" id="arsipId" />
+      <div class="row-2">
+        <div class="field">
+          <label for="jenisDok">Jenis Dokumen</label>
+          <select id="jenisDok" required>
+            <option value="kk">KK</option>
+            <option value="akta_lahir">Akta Lahir</option>
+            <option value="sertifikat_tanah">Sertifikat Tanah</option>
+            <option value="surat_nikah">Surat Nikah</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="statusArsip">Status</label>
+          <select id="statusArsip">
+            <option value="tersedia">Tersedia</option>
+            <option value="dipinjam">Dipinjam</option>
+            <option value="dimutasi">Dimutasi</option>
+            <option value="hilang">Hilang</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="nomorDok">Nomor Dokumen</label>
+        <input type="text" id="nomorDok" required placeholder="Contoh: 3275xxxxxxxxxxxx" />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="namaPemilik">Nama Pemilik</label>
+          <input type="text" id="namaPemilik" required />
+        </div>
+        <div class="field">
+          <label for="nikPemilik">NIK Pemilik (16 digit, opsional)</label>
+          <input type="text" id="nikPemilik" pattern="[0-9]{16}" maxlength="16" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="rakSelect">Rak Penyimpanan</label>
+          <select id="rakSelect" required></select>
+        </div>
+        <div class="field">
+          <label for="nomorUrut">Nomor Urut / Slot di Rak</label>
+          <input type="number" id="nomorUrut" min="1" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="catatanArsip">Catatan / Keterangan Mutasi</label>
+        <textarea id="catatanArsip" rows="2"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" onclick="document.getElementById('modalArsip').close()">Batal</button>
+        <button type="submit" class="primary">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal Label QR -->
+  <dialog id="modalQr">
+    <h3>Label QR Tempel Map / Berkas</h3>
+    <div class="sticker-wrap">
+      <div class="sticker">
+        <div class="sticker-head">Arsip Dokumen • Label Rak</div>
+        <div id="qrCanvas"></div>
+        <div id="qrText" class="mono"></div>
+        <div id="qrLokasi" class="sticker-meta"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="btnDownloadQr">Unduh PNG</button>
+      <button type="button" onclick="window.print()">Cetak Label</button>
+      <button type="button" class="primary" onclick="document.getElementById('modalQr').close()">Tutup</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      if (window.__staffLogout) return window.__staffLogout();
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith('sb-'))
+        .forEach((k) => localStorage.removeItem(k));
+      location.replace('./login.html');
+    });
+  </script>
+  <script type="module">
+    import { supabase } from './js/supabase.js';
+    import { requireStaffAuth, logoutStaff, onAuthStateChanged } from './js/auth.js';
+
+    window.__staffLogout = () => logoutStaff('./login.html');
+
+    const MENU_META = {
+      '': {
+        title: 'Daftar Arsip — Semua Jenis',
+        desc: 'Gabungan seluruh arsip KK, Akta Lahir, Sertifikat Tanah, dan Surat Nikah.',
+        statLabel: 'Total Arsip',
+        addLabel: '+ Input Arsip',
+      },
+      kk: {
+        title: 'Arsip Kartu Keluarga (KK)',
+        desc: 'Pelacakan lokasi rak, nomor urut, dan label QR khusus Kartu Keluarga.',
+        statLabel: 'Total KK',
+        addLabel: '+ Input KK',
+      },
+      akta_lahir: {
+        title: 'Arsip Akta Lahir',
+        desc: 'Pelacakan lokasi rak, nomor urut, dan label QR khusus Akta Lahir.',
+        statLabel: 'Total Akta Lahir',
+        addLabel: '+ Input Akta Lahir',
+      },
+      sertifikat_tanah: {
+        title: 'Arsip Sertifikat Tanah',
+        desc: 'Pelacakan lokasi rak, nomor urut, dan label QR khusus Sertifikat Tanah.',
+        statLabel: 'Total Sertifikat Tanah',
+        addLabel: '+ Input Sertifikat Tanah',
+      },
+      surat_nikah: {
+        title: 'Arsip Surat Nikah',
+        desc: 'Pelacakan lokasi rak, nomor urut, dan label QR khusus Surat Nikah.',
+        statLabel: 'Total Surat Nikah',
+        addLabel: '+ Input Surat Nikah',
+      },
+    };
+
+    const state = {
+      user: null,
+      role: null,
+      rakList: [],
+      arsipList: [],
+      activeJenis: '',
+      activeQrItem: null,
+    };
+
+    const alertBox = document.getElementById('alertBox');
+    const modalRakAlert = document.getElementById('modalRakAlert');
+    const modalArsipAlert = document.getElementById('modalArsipAlert');
+    const staffBadge = document.getElementById('staffBadge');
+    const tbodyArsip = document.getElementById('tbodyArsip');
+
+    function setAlert(el, msg, type = 'err') {
+      el.textContent = msg;
+      el.className = `alert show ${type}`;
+    }
+
+    function clearAlert(el) {
+      el.textContent = '';
+      el.className = 'alert';
+    }
+
+    function showAlert(msg, type = 'err') {
+      setAlert(alertBox, msg, type);
+    }
+
+    function escapeHtml(value = '') {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function labelJenis(j) {
+      return ({
+        kk: 'KK',
+        akta_lahir: 'Akta Lahir',
+        sertifikat_tanah: 'Sertifikat Tanah',
+        surat_nikah: 'Surat Nikah',
+      })[j] || j;
+    }
+
+    function setActiveMenu(jenis, syncUrl = true) {
+      state.activeJenis = Object.prototype.hasOwnProperty.call(MENU_META, jenis) ? jenis : '';
+
+      document.querySelectorAll('.menu-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.jenis === state.activeJenis);
+      });
+
+      const meta = MENU_META[state.activeJenis];
+      document.getElementById('panelTitle').textContent = meta.title;
+      document.getElementById('panelDesc').textContent = meta.desc;
+      document.getElementById('lblStatTotal').textContent = meta.statLabel;
+      document.getElementById('btnTambah').textContent = meta.addLabel;
+
+      if (syncUrl) {
+        const url = new URL(location.href);
+        if (state.activeJenis) url.searchParams.set('jenis', state.activeJenis);
+        else url.searchParams.delete('jenis');
+        history.replaceState({}, '', url);
+      }
+
+      updateStats();
+      renderTabel();
+    }
+
+    const auth = await requireStaffAuth({ redirectTo: './login.html' });
+    if (auth) {
+      state.user = auth.session.user;
+      state.role = auth.profile.role;
+      staffBadge.textContent = `${auth.profile.nama_lengkap} • ${state.role.toUpperCase()}`;
+
+      onAuthStateChanged((nextState) => {
+        if (!nextState.authorized) location.replace('./login.html');
+      });
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('qr')) document.getElementById('cariInput').value = params.get('qr');
+      setActiveMenu(params.get('jenis') || '', false);
+
+      await muatData();
+    }
+
+    function renderDaftarRakModal() {
+      const box = document.getElementById('daftarRakModal');
+      if (!state.rakList.length) {
+        box.innerHTML = '<div class="rak-item">Belum ada rak terdaftar.</div>';
+        return;
+      }
+      box.innerHTML = state.rakList.map(r => `
+        <div class="rak-item">
+          <div>
+            <strong>${escapeHtml(r.kode_rak)}</strong>
+            <div style="color:var(--muted);font-size:.8rem;">
+              ${escapeHtml(r.lokasi_ruang || 'Tanpa ruang')} • Slot: ${escapeHtml(r.jumlah_slot)}
+              ${r.keterangan ? ` • ${escapeHtml(r.keterangan)}` : ''}
+            </div>
+          </div>
+          ${state.role === 'admin'
+            ? `<button type="button" class="danger sm btn-del-rak" data-rak-id="${escapeHtml(r.id)}">Hapus</button>`
+            : ''}
+        </div>
+      `).join('');
+
+      box.querySelectorAll('.btn-del-rak').forEach(btn => {
+        btn.addEventListener('click', () => hapusRak(btn.dataset.rakId));
+      });
+    }
+
+    async function hapusRak(rakId) {
+      if (state.role !== 'admin') return setAlert(modalRakAlert, 'Hanya admin yang boleh menghapus rak.');
+      if (!confirm('Hapus rak ini? (Gagal jika masih dipakai arsip)')) return;
+      const { error } = await supabase.from('rak').delete().eq('id', rakId);
+      if (error) return setAlert(modalRakAlert, `Gagal hapus rak: ${error.message}`);
+      setAlert(modalRakAlert, 'Rak berhasil dihapus.', 'ok');
+      await muatData();
+      renderDaftarRakModal();
+    }
+
+    async function muatData() {
+      clearAlert(alertBox);
+      const [rakRes, arsipRes] = await Promise.all([
+        supabase.from('rak').select('*').order('kode_rak'),
+        supabase
+          .from('arsip_dokumen')
+          .select('*, rak(kode_rak, lokasi_ruang)')
+          .order('created_at', { ascending: false }),
+      ]);
+
+      if (rakRes.error || arsipRes.error) {
+        showAlert(`Gagal memuat data Supabase: ${(rakRes.error || arsipRes.error).message}`);
+        tbodyArsip.innerHTML = '<tr><td colspan="7" class="empty-state">Tidak ada data.</td></tr>';
+        return;
+      }
+
+      state.rakList = rakRes.data || [];
+      state.arsipList = arsipRes.data || [];
+
+      document.getElementById('rakSelect').innerHTML = state.rakList
+        .map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.kode_rak)} — ${escapeHtml(r.lokasi_ruang || 'Tanpa ruang')}</option>`)
+        .join('');
+
+      updateTabCounts();
+      updateStats();
+      renderTabel();
+      renderDaftarRakModal();
+    }
+
+    function updateTabCounts() {
+      const all = state.arsipList;
+      document.getElementById('cntSemua').textContent = all.length;
+      document.getElementById('cntKk').textContent = all.filter(a => a.jenis === 'kk').length;
+      document.getElementById('cntAkta').textContent = all.filter(a => a.jenis === 'akta_lahir').length;
+      document.getElementById('cntSertifikat').textContent = all.filter(a => a.jenis === 'sertifikat_tanah').length;
+      document.getElementById('cntNikah').textContent = all.filter(a => a.jenis === 'surat_nikah').length;
+    }
+
+    function getScopedArsip() {
+      if (!state.activeJenis) return state.arsipList;
+      return state.arsipList.filter(a => a.jenis === state.activeJenis);
+    }
+
+    function updateStats() {
+      const scoped = getScopedArsip();
+      document.getElementById('statTotal').textContent = scoped.length;
+      document.getElementById('statTersedia').textContent = scoped.filter(a => a.status === 'tersedia').length;
+      document.getElementById('statProses').textContent = scoped.filter(a => ['dipinjam', 'dimutasi'].includes(a.status)).length;
+      document.getElementById('statRak').textContent = state.rakList.length;
+    }
+
+    function renderTabel() {
+      const q = document.getElementById('cariInput').value.trim().toLowerCase();
+      const status = document.getElementById('filterStatus').value;
+
+      const rows = getScopedArsip().filter(item => {
+        if (status && item.status !== status) return false;
+        if (q) {
+          const hay = `${item.kode_qr} ${item.nomor_dokumen} ${item.nama_pemilik} ${item.nik_pemilik || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!rows.length) {
+        tbodyArsip.innerHTML = '<tr><td colspan="7" class="empty-state">Arsip tidak ditemukan pada menu ini.</td></tr>';
+        return;
+      }
+
+      tbodyArsip.innerHTML = rows.map(item => `
+        <tr>
+          <td class="mono">${escapeHtml(item.kode_qr)}</td>
+          <td>${escapeHtml(labelJenis(item.jenis))}</td>
+          <td>${escapeHtml(item.nomor_dokumen)}</td>
+          <td>${escapeHtml(item.nama_pemilik)}</td>
+          <td><span class="lokasi-pill">${escapeHtml(item.rak?.kode_rak || '-')} #${escapeHtml(item.nomor_urut)}</span></td>
+          <td><span class="pill ${escapeHtml(item.status)}">${escapeHtml(item.status)}</span></td>
+          <td>
+            <div class="actions-cell">
+              <button type="button" data-qr="${escapeHtml(item.id)}" class="btn-qr sm">Label QR</button>
+              <button type="button" data-edit="${escapeHtml(item.id)}" class="btn-edit sm">Pindah/Edit</button>
+              ${state.role === 'admin' ? `<button type="button" data-del="${escapeHtml(item.id)}" class="btn-del danger sm">Hapus</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      tbodyArsip.querySelectorAll('.btn-qr').forEach(b => b.addEventListener('click', () => bukaQr(b.dataset.qr)));
+      tbodyArsip.querySelectorAll('.btn-edit').forEach(b => b.addEventListener('click', () => bukaEdit(b.dataset.edit)));
+      tbodyArsip.querySelectorAll('.btn-del').forEach(b => b.addEventListener('click', () => hapusArsip(b.dataset.del)));
+    }
+
+    function bukaQr(id) {
+      const item = state.arsipList.find(a => a.id === id);
+      if (!item) return;
+      state.activeQrItem = item;
+      const box = document.getElementById('qrCanvas');
+      box.innerHTML = '';
+
+      if (typeof window.QRCode !== 'function') {
+        box.innerHTML = '<div class="alert show err">Library QR gagal dimuat.</div>';
+      } else {
+        const baseDir = location.pathname.replace(/[^/]+$/, '');
+        const urlDetail = `${location.origin}${baseDir}index.html?jenis=${encodeURIComponent(item.jenis)}&qr=${encodeURIComponent(item.kode_qr)}`;
+        new QRCode(box, { text: urlDetail, width: 164, height: 164 });
+      }
+
+      document.getElementById('qrText').textContent = item.kode_qr;
+      document.getElementById('qrLokasi').innerHTML = `
+        <strong>${escapeHtml(labelJenis(item.jenis))}</strong> • ${escapeHtml(item.nama_pemilik)}<br/>
+        Rak <strong>${escapeHtml(item.rak?.kode_rak || '-')}</strong> • Slot #${escapeHtml(item.nomor_urut)}
+      `;
+      document.getElementById('modalQr').showModal();
+    }
+
+    document.getElementById('btnDownloadQr').addEventListener('click', () => {
+      if (!state.activeQrItem) return;
+      const canvas = document.querySelector('#qrCanvas canvas');
+      const img = document.querySelector('#qrCanvas img');
+      const src = canvas ? canvas.toDataURL('image/png') : img?.src;
+      if (!src) return;
+      const link = document.createElement('a');
+      link.href = src;
+      link.download = `${state.activeQrItem.kode_qr}.png`;
+      link.click();
+    });
+
+    function bukaEdit(id = null) {
+      clearAlert(modalArsipAlert);
+      if (!state.rakList.length) {
+        clearAlert(modalRakAlert);
+        document.getElementById('formRak').reset();
+        document.getElementById('jumlahSlot').value = '100';
+        renderDaftarRakModal();
+        setAlert(modalRakAlert, 'Tambahkan minimal 1 rak terlebih dahulu sebelum input arsip.');
+        document.getElementById('modalRak').showModal();
+        return;
+      }
+      const form = document.getElementById('formArsip');
+      form.reset();
+      document.getElementById('arsipId').value = '';
+      document.getElementById('jenisDok').value = state.activeJenis || 'kk';
+      document.getElementById('modalArsipTitle').textContent = 'Input Arsip Baru';
+
+      if (id) {
+        const item = state.arsipList.find(a => a.id === id);
+        if (!item) return;
+        document.getElementById('modalArsipTitle').textContent = `Edit / Pindah Rak (${item.kode_qr})`;
+        document.getElementById('arsipId').value = item.id;
+        document.getElementById('jenisDok').value = item.jenis;
+        document.getElementById('nomorDok').value = item.nomor_dokumen;
+        document.getElementById('namaPemilik').value = item.nama_pemilik;
+        document.getElementById('nikPemilik').value = item.nik_pemilik || '';
+        document.getElementById('rakSelect').value = item.rak_id;
+        document.getElementById('nomorUrut').value = item.nomor_urut;
+        document.getElementById('statusArsip').value = item.status;
+        document.getElementById('catatanArsip').value = item.catatan || '';
+      }
+      document.getElementById('modalArsip').showModal();
+    }
+
+    async function hapusArsip(id) {
+      if (state.role !== 'admin') return showAlert('Hanya admin yang boleh menghapus arsip.');
+      if (!confirm('Hapus arsip ini secara permanen?')) return;
+      const { error } = await supabase.from('arsip_dokumen').delete().eq('id', id);
+      if (error) return showAlert(`Gagal hapus: ${error.message}`);
+      showAlert('Arsip berhasil dihapus.', 'ok');
+      await muatData();
+    }
+
+    document.querySelectorAll('.menu-tab').forEach(btn => {
+      btn.addEventListener('click', () => setActiveMenu(btn.dataset.jenis));
+    });
+
+    document.getElementById('btnRak').addEventListener('click', () => {
+      clearAlert(modalRakAlert);
+      document.getElementById('formRak').reset();
+      document.getElementById('jumlahSlot').value = '100';
+      renderDaftarRakModal();
+      document.getElementById('modalRak').showModal();
+    });
+
+    document.getElementById('formRak').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert(modalRakAlert);
+      const payload = {
+        kode_rak: document.getElementById('kodeRak').value.trim().toUpperCase(),
+        jumlah_slot: Number(document.getElementById('jumlahSlot').value),
+        lokasi_ruang: document.getElementById('lokasiRuang').value.trim() || null,
+        keterangan: document.getElementById('ketRak').value.trim() || null,
+      };
+      const { error } = await supabase.from('rak').insert(payload);
+      if (error) return setAlert(modalRakAlert, `Gagal tambah rak: ${error.message}`);
+      document.getElementById('formRak').reset();
+      document.getElementById('jumlahSlot').value = '100';
+      setAlert(modalRakAlert, `Rak ${payload.kode_rak} berhasil ditambahkan.`, 'ok');
+      await muatData();
+      renderDaftarRakModal();
+    });
+
+    document.getElementById('btnTambah').addEventListener('click', () => bukaEdit(null));
+    document.getElementById('btnRefresh').addEventListener('click', muatData);
+    ['cariInput', 'filterStatus'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTabel);
+      document.getElementById(id).addEventListener('change', renderTabel);
+    });
+
+    document.getElementById('formArsip').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert(modalArsipAlert);
+      const id = document.getElementById('arsipId').value;
+      const nikVal = document.getElementById('nikPemilik').value.trim();
+      const payload = {
+        jenis: document.getElementById('jenisDok').value,
+        nomor_dokumen: document.getElementById('nomorDok').value.trim(),
+        nama_pemilik: document.getElementById('namaPemilik').value.trim(),
+        nik_pemilik: nikVal || null,
+        rak_id: document.getElementById('rakSelect').value,
+        nomor_urut: Number(document.getElementById('nomorUrut').value),
+        status: document.getElementById('statusArsip').value,
+        catatan: document.getElementById('catatanArsip').value.trim() || null,
+      };
+      if (!id) payload.dibuat_oleh = state.user?.id || null;
+
+      const res = id
+        ? await supabase.from('arsip_dokumen').update(payload).eq('id', id)
+        : await supabase.from('arsip_dokumen').insert(payload);
+
+      if (res.error) return setAlert(modalArsipAlert, `Gagal simpan: ${res.error.message}`);
+      document.getElementById('modalArsip').close();
+      showAlert('Data arsip berhasil disimpan.', 'ok');
+      await muatData();
+    });
+  </script>
+</body>
+</html>
